@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ScrcpyLauncher</RootNamespace>
+    <AssemblyName>ScrcpyLauncher</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <Company>Scrcpy Launcher</Company>
+    <Product>Scrcpy Launcher</Product>
+    <Description>scrcpy 的 Windows 图形启动器</Description>
+  </PropertyGroup>
+
+</Project>

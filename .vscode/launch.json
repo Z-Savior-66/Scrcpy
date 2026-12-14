@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "启动 GUI",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build-gui",
+      "program": "D:\\KFGJ\\dotnet\\dotnet.exe",
+      "args": [
+        "${workspaceFolder}\\launcher\\src\\ScrcpyLauncher\\bin\\Debug\\net10.0-windows\\ScrcpyLauncher.dll"
+      ],
+      "cwd": "${workspaceFolder}\\launcher\\src\\ScrcpyLauncher\\bin\\Debug\\net10.0-windows",
+      "env": {
+        "DOTNET_ROOT": "D:\\KFGJ\\dotnet"
+      },
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "justMyCode": true
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "dotnet.defaultSolution": "launcher/ScrcpyLauncher.slnx",
+  "omnisharp.dotNetCliPaths": [
+    "D:\\KFGJ\\dotnet"
+  ],
+  "dotnetAcquisitionExtension.sharedExistingDotnetPath": "D:\\KFGJ\\dotnet\\dotnet.exe",
+  "terminal.integrated.env.windows": {
+    "DOTNET_ROOT": "D:\\KFGJ\\dotnet",
+    "NUGET_PACKAGES": "D:\\KFGJ\\cache\\nuget",
+    "DOTNET_CLI_HOME": "D:\\KFGJ\\cache\\dotnet-home",
+    "PATH": "D:\\KFGJ\\dotnet;${env:PATH}"
+  }
+}

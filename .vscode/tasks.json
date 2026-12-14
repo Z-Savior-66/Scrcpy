@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-gui",
+      "type": "process",
+      "command": "D:\\KFGJ\\dotnet\\dotnet.exe",
+      "args": [
+        "build",
+        "${workspaceFolder}\\launcher\\src\\ScrcpyLauncher\\ScrcpyLauncher.csproj",
+        "-c",
+        "Debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}\\launcher",
+        "env": {
+          "DOTNET_ROOT": "D:\\KFGJ\\dotnet",
+          "NUGET_PACKAGES": "D:\\KFGJ\\cache\\nuget",
+          "DOTNET_CLI_HOME": "D:\\KFGJ\\cache\\dotnet-home",
+          "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+          "DOTNET_NOLOGO": "1"
+        }
+      },
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "silent",
+        "clear": true
+      }
+    }
+  ]
+}
