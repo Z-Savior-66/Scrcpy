@@ -7,7 +7,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Microsoft.Win32;
 using ScrcpyLauncher.Helpers;
 using ScrcpyLauncher.Models;
 using ScrcpyLauncher.Services;
@@ -19,7 +18,6 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<DeviceInfo> _devices = new();
     private readonly DispatcherTimer _refreshTimer;
     private readonly DispatcherTimer _latencyTimer;
-    private readonly AppSettings _settings;
     private readonly AdbService _adb;
     private ScrcpySession? _session;
     private LatencyProbe? _latencyProbe;
@@ -34,7 +32,6 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        _settings = SettingsStore.Load();
         _adb = new AdbService(() => _adbPath);
         DeviceList.ItemsSource = _devices;
 
@@ -50,14 +47,8 @@ public partial class MainWindow : Window
 
     private void ResolvePaths()
     {
-        _scrcpyPath = ScrcpyLocator.FindScrcpy(_settings.ScrcpyPath);
-        var previousAdb = _adbPath;
-        _adbPath = ScrcpyLocator.FindAdb(_settings.AdbPath, _scrcpyPath);
-        if (previousAdb != _adbPath) DisposeLatencyProbe();
-
-        SettingsButton.ToolTip = _scrcpyPath ?? "未找到 scrcpy，点击选择 scrcpy.exe";
-        AdbStatusText.Text = _adbPath == null ? "adb  未找到" : $"adb  {_adbPath}";
-        AdbDot.Fill = (Brush)FindResource(_adbPath == null ? "DangerDotBrush" : "MintBrush");
+        _scrcpyPath = ScrcpyLocator.FindScrcpy();
+        _adbPath = ScrcpyLocator.FindAdb(_scrcpyPath);
     }
 
     private void Window_SourceInitialized(object? sender, EventArgs e)
@@ -95,9 +86,9 @@ public partial class MainWindow : Window
             var devices = await _adb.ListDevicesAsync();
             SyncDevices(devices);
         }
-        catch (Exception ex)
+        catch
         {
-            AdbStatusText.Text = $"adb 调用失败：{ex.Message}";
+            // adb 调用失败时保留当前设备列表
         }
         finally
         {
@@ -147,7 +138,7 @@ public partial class MainWindow : Window
     private void DeviceList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         DisposeLatencyProbe();
-        LatencyText.Text = "延迟 --";
+        LatencyText.Text = "--";
         UpdateLaunchState();
         _ = UpdateLatencyAsync();
     }
@@ -160,7 +151,7 @@ public partial class MainWindow : Window
         if (selected is not { IsReady: true } || _adbPath == null)
         {
             DisposeLatencyProbe();
-            LatencyText.Text = "延迟 --";
+            LatencyText.Text = "--";
             return;
         }
 
@@ -168,7 +159,7 @@ public partial class MainWindow : Window
         {
             DisposeLatencyProbe();
             _latencyProbe = new LatencyProbe(_adbPath, selected.Serial);
-            LatencyText.Text = "延迟 --";
+            LatencyText.Text = "--";
         }
 
         _measuringLatency = true;
@@ -176,11 +167,11 @@ public partial class MainWindow : Window
         {
             var ms = await _latencyProbe.MeasureAsync();
             if (!ReferenceEquals(DeviceList.SelectedItem, selected)) return;
-            LatencyText.Text = ms is { } value ? $"延迟 {value} ms" : "延迟 --";
+            LatencyText.Text = ms is { } value ? value.ToString(CultureInfo.InvariantCulture) : "--";
         }
         catch
         {
-            LatencyText.Text = "延迟 --";
+            LatencyText.Text = "--";
         }
         finally
         {
@@ -214,7 +205,7 @@ public partial class MainWindow : Window
             DeviceNameText.Foreground = (Brush)FindResource("MutedInkBrush");
             DeviceSerialText.Visibility = Visibility.Collapsed;
             StatusPill.Visibility = Visibility.Collapsed;
-            LatencyText.Visibility = Visibility.Collapsed;
+            LatencyPanel.Visibility = Visibility.Collapsed;
             return;
         }
 
@@ -223,7 +214,7 @@ public partial class MainWindow : Window
         DeviceSerialText.Text = selected.Serial;
         DeviceSerialText.Visibility = Visibility.Visible;
         StatusPill.Visibility = Visibility.Visible;
-        LatencyText.Visibility = Visibility.Visible;
+        LatencyPanel.Visibility = Visibility.Visible;
         StatusPillText.Text = selected.StateLabel;
 
         var (background, foreground) = selected.State switch
@@ -352,25 +343,6 @@ public partial class MainWindow : Window
         {
             OnSessionExited(session, session.CurrentExitCode ?? -1);
         }
-    }
-
-    private void Settings_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog
-        {
-            Title = "选择 scrcpy.exe",
-            Filter = "scrcpy (scrcpy.exe)|scrcpy.exe|可执行文件 (*.exe)|*.exe",
-            CheckFileExists = true,
-        };
-        if (dialog.ShowDialog(this) != true) return;
-
-        _settings.ScrcpyPath = dialog.FileName;
-        _settings.AdbPath = null;
-        SettingsStore.Save(_settings);
-
-        ResolvePaths();
-        _ = RefreshDevicesAsync();
-        UpdateLaunchState();
     }
 
     private void ClearLog_Click(object sender, RoutedEventArgs e) => LogBox.Clear();

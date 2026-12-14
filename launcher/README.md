@@ -9,7 +9,7 @@ scrcpy 的 Windows 图形启动器：设备发现、常用参数配置、会话�
 - 常用参数：最大尺寸、视频码率、帧率（内置自动/流畅/均衡/高清预设）、关闭音频、保持常亮、全屏、窗口置顶
 - 启动/停止 scrcpy 会话，运行日志实时显示并翻译为中文，退出码语义化提示
 - 关闭 scrcpy 窗口时走正常退出流程，保留服务端清理逻辑
-- 配置持久化到 `%APPDATA%\ScrcpyLauncher\settings.json`
+- 默认使用随安装包附带的 scrcpy 与 adb，无需手动配置路径
 
 ## 构建
 
@@ -35,7 +35,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 D:\KFGJ\dotnet\dotnet.exe run --project src\ScrcpyLauncher
 ```
 
-开发模式下如未找到 scrcpy，点击左侧底部的“设置 scrcpy 路径”选择 `scrcpy.exe` 即可。
+安装后默认使用程序目录下的 `scrcpy\scrcpy.exe` 与 `scrcpy\adb.exe`。开发模式下会优先查找调试输出目录中的 `scrcpy` 文件夹，未找到时回退到 `PATH` 或 `ADB` 环境变量。
 
 ## 说明
 

@@ -4,28 +4,28 @@ namespace ScrcpyLauncher.Services;
 
 public static class ScrcpyLocator
 {
-    public static string? FindScrcpy(string? configured)
+    public static string? FindScrcpy()
     {
-        if (IsFile(configured)) return configured!;
-
         var bundled = Path.Combine(AppContext.BaseDirectory, "scrcpy", "scrcpy.exe");
         if (File.Exists(bundled)) return bundled;
 
         return FindInPath("scrcpy.exe");
     }
 
-    public static string? FindAdb(string? configured, string? scrcpyPath)
+    public static string? FindAdb(string? scrcpyPath)
     {
-        if (IsFile(configured)) return configured!;
+        if (!string.IsNullOrWhiteSpace(scrcpyPath))
+        {
+            var dir = Path.GetDirectoryName(scrcpyPath);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                var sibling = Path.Combine(dir, "adb.exe");
+                if (File.Exists(sibling)) return sibling;
+            }
+        }
 
         var fromEnv = Environment.GetEnvironmentVariable("ADB");
         if (IsFile(fromEnv)) return fromEnv;
-
-        if (!string.IsNullOrWhiteSpace(scrcpyPath))
-        {
-            var sibling = Path.Combine(Path.GetDirectoryName(scrcpyPath)!, "adb.exe");
-            if (File.Exists(sibling)) return sibling;
-        }
 
         return FindInPath("adb.exe");
     }
